@@ -56,8 +56,8 @@ class Models : public QObject {
     Q_PROPERTY(bool vocals READ vocals NOTIFY changed)
     // The clip lengths, in seconds, the video model in use makes here.
     Q_PROPERTY(QVariantList clipLengths READ clipLengths NOTIFY changed)
-    // Whether pictures can be upscaled here: an upscaler is set up, there to
-    // set up, or shared by a paired host.
+    // Whether pictures can be upscaled here: an upscaler is set up, or there to
+    // set up.
     Q_PROPERTY(bool canUpscale READ canUpscale NOTIFY changed)
     Q_PROPERTY(QString upscalerName READ upscalerName NOTIFY changed)
     // The model being started in place of the one in use, while it starts.

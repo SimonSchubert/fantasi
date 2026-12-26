@@ -1510,10 +1510,10 @@ private slots:
         // Running, but the engine hasn't said where yet.
         const QJsonObject nowhere = json(q("{'esrgan': {'kind': 'upscale', 'name': 'ESRGAN', 'unit': 'active'}}"));
         QCOMPARE(Models::upscalerFrom(nowhere, list).state, QString("starting"));
-        // A paired host's running one goes before starting this machine's.
-        QJsonObject paired = stopped;
-        paired.insert("box/esrgan", json(q("{'kind': 'upscale', 'name': 'ESRGAN', 'unit': 'active', 'host': 'box', 'endpoint': 'http://box/v1'}")));
-        QCOMPARE(Models::upscalerFrom(paired, list).id, QString("box/esrgan"));
+        // A running one goes before starting another.
+        QJsonObject two = stopped;
+        two.insert("nomos", json(q("{'kind': 'upscale', 'unit': 'active', 'endpoint': 'http://127.0.0.1:1/v1'}")));
+        QCOMPARE(Models::upscalerFrom(two, list).id, QString("nomos"));
         const QJsonObject failed = json(q("{'esrgan': {'kind': 'upscale', 'unit': 'installing', 'error': 'No room'}}"));
         QCOMPARE(Models::upscalerFrom(failed, list).state, QString("failed"));
     }
