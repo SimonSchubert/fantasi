@@ -285,6 +285,9 @@ Models::Upscaler Models::upscalerFrom(const QJsonObject &models, const QJsonArra
         qsizetype rank = 0;
         while (rank < states.size() && states[rank].first != row.value("unit").toString())
             ++rank;
+        // One being set up runs a moment before the engine says where: still starting.
+        if (rank == 0 && row.value("endpoint").toString().isEmpty())
+            rank = 1;
         // This machine's own goes before a paired host's in the same state.
         if (rank > foundRank || (rank == foundRank && (row.contains("host") || !found.id.contains('/'))))
             continue;
