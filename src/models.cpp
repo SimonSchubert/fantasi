@@ -288,8 +288,7 @@ Models::Upscaler Models::upscalerFrom(const QJsonObject &models, const QJsonArra
         // One being set up runs a moment before the engine says where: still starting.
         if (rank == 0 && row.value("endpoint").toString().isEmpty())
             rank = 1;
-        // This machine's own goes before a paired host's in the same state.
-        if (rank > foundRank || (rank == foundRank && (row.contains("host") || !found.id.contains('/'))))
+        if (rank >= foundRank)
             continue;
         foundRank = rank;
         const QString error = plainError(row.value("error").toString());
@@ -846,21 +845,19 @@ void Models::reload() {
     // A paired host's running image models, shared on the tailnet, join this
     // machine's own as choices, named for their host.
     QJsonObject models = status.value("models").toObject();
-    QJsonObject upscalers = models;
     const QJsonObject network = readJson(m_directory + "/network.json").object().value("models").toObject();
     for (auto it = network.begin(); it != network.end(); ++it) {
         QJsonObject row = it.value().toObject();
-        const bool upscales = row.value("kind").toString() == "upscale";
-        if ((!isMaker(row) && !upscales) || !row.value("paired").toBool() || !row.value("offline").toString().isEmpty()
+        if (!isMaker(row) || !row.value("paired").toBool() || !row.value("offline").toString().isEmpty()
             || row.value("unit").toString() != "active")
             continue;
         row.insert("name", tr("%1 on %2").arg(row.value("name").toString(it.key()), row.value("host").toString()));
-        (upscales ? upscalers : models).insert(it.key(), row);
+        models.insert(it.key(), row);
     }
     status.insert("models", models);
     const QJsonArray list = readJson(m_directory + "/list.json").array();
     m_list = list;
-    const Upscaler upscaler = upscalerFrom(upscalers, list);
+    const Upscaler upscaler = upscalerFrom(models, list);
     Discovery found = discover(status, list, !m_command.isEmpty(), preferred);
     // A model blocked by others names those it would stop to fit, once
     // there's memory to tell by; the engine decided it as a model last
