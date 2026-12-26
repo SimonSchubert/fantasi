@@ -737,11 +737,12 @@ private slots:
         // Only an offer downloads, through the engine.
         models.download("h3");
         models.download("klein");
-        QTRY_VERIFY(QFile::exists(dir.path() + "/asked"));
-        QFile asked(dir.path() + "/asked");
-        QVERIFY(asked.open(QIODevice::ReadOnly));
-        const QByteArray said = asked.readAll();
-        QVERIFY(said.contains("use klein --detach"));
+        const auto asked = [&] {
+            QFile file(dir.path() + "/asked");
+            return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+        };
+        QTRY_VERIFY(asked().contains("use klein --detach"));
+        const QByteArray said = asked();
         QVERIFY(!said.contains("h3"));
 
         // Its download, then ready: the first run carries on until the first prompt.
@@ -1506,9 +1507,12 @@ private slots:
         QCOMPARE(Models::upscalerFrom({}, list).state, QString("offer"));
         const QJsonObject stopped = json(q("{'esrgan': {'kind': 'upscale', 'name': 'ESRGAN', 'unit': 'inactive'}}"));
         QCOMPARE(Models::upscalerFrom(stopped, list).state, QString("installed"));
+        // Running, but the engine hasn't said where yet.
+        const QJsonObject nowhere = json(q("{'esrgan': {'kind': 'upscale', 'name': 'ESRGAN', 'unit': 'active'}}"));
+        QCOMPARE(Models::upscalerFrom(nowhere, list).state, QString("starting"));
         // A paired host's running one goes before starting this machine's.
         QJsonObject paired = stopped;
-        paired.insert("box/esrgan", json(q("{'kind': 'upscale', 'name': 'ESRGAN', 'unit': 'active', 'host': 'box'}")));
+        paired.insert("box/esrgan", json(q("{'kind': 'upscale', 'name': 'ESRGAN', 'unit': 'active', 'host': 'box', 'endpoint': 'http://box/v1'}")));
         QCOMPARE(Models::upscalerFrom(paired, list).id, QString("box/esrgan"));
         const QJsonObject failed = json(q("{'esrgan': {'kind': 'upscale', 'unit': 'installing', 'error': 'No room'}}"));
         QCOMPARE(Models::upscalerFrom(failed, list).state, QString("failed"));
