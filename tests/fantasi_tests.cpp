@@ -737,11 +737,12 @@ private slots:
         // Only an offer downloads, through the engine.
         models.download("h3");
         models.download("klein");
-        QTRY_VERIFY(QFileInfo(dir.path() + "/asked").size() > 0);
-        QFile asked(dir.path() + "/asked");
-        QVERIFY(asked.open(QIODevice::ReadOnly));
-        const QByteArray said = asked.readAll();
-        QVERIFY(said.contains("use klein --detach"));
+        const auto asked = [&] {
+            QFile file(dir.path() + "/asked");
+            return file.open(QIODevice::ReadOnly) ? file.readAll() : QByteArray();
+        };
+        QTRY_VERIFY(asked().contains("use klein --detach"));
+        const QByteArray said = asked();
         QVERIFY(!said.contains("h3"));
 
         // Its download, then ready: the first run carries on until the first prompt.
