@@ -1805,6 +1805,7 @@ ApplicationWindow {
                         required property var modelData
                         spacing: help.narrow ? 12 : 24
                         Label {
+                            id: keyLabel
                             Layout.preferredWidth: help.narrow ? 100 : 120
                             Layout.alignment: Qt.AlignTop
                             text: modelData.keys
@@ -1812,9 +1813,10 @@ ApplicationWindow {
                             font.bold: true
                         }
                         Label {
-                            Layout.maximumWidth: help.room - (help.narrow ? 112 : 144)
+                            objectName: "help-" + modelData.keys
+                            Layout.maximumWidth: help.room - keyLabel.Layout.preferredWidth - parent.spacing
                             text: modelData.action
-                            wrapMode: Text.WordWrap
+                            wrapMode: Text.Wrap
                         }
                     }
                 }
