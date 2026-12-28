@@ -2247,6 +2247,11 @@ private slots:
         QVERIFY(!trash->property("opened").toBool());
         QTest::keyClick(window, Qt::Key_Escape);
         QTRY_VERIFY(nextBar->isVisible());
+        // Delete still reaches the picture after the shortcuts were open.
+        QTest::keyClick(window, Qt::Key_F1);
+        QTRY_VERIFY(help->property("opened").toBool());
+        QTest::keyClick(window, Qt::Key_Escape);
+        QTRY_VERIFY(!help->property("visible").toBool());
         QTest::keyClick(window, Qt::Key_Delete);
         QTRY_VERIFY(trash->property("opened").toBool());
         QTest::keyClick(window, Qt::Key_Escape);

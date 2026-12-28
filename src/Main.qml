@@ -1748,6 +1748,7 @@ ApplicationWindow {
         anchors.centerIn: Overlay.overlay
         modal: true
         focus: true
+        onClosed: if (win.choosing) win.contentItem.forceActiveFocus()
         padding: 24
         height: Math.min(implicitHeight, win.height - 24)
         // What each does wraps beside its keys where the window is narrow.
